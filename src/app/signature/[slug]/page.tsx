@@ -188,6 +188,17 @@ function SuggestModal({ slug, quote, titre, onClose, onDone }: { slug: string; q
   const [err, setErr] = useState('')
   const ref = useRef<HTMLInputElement>(null)
   useEffect(() => { ref.current?.focus() }, [])
+  // Retour arrière (Safari ‹, glissement iPhone, bouton Android) : referme la fenêtre au lieu de quitter la page (09/12)
+  const fermer = useRef(onClose); fermer.current = onClose
+  useEffect(() => {
+    history.pushState({ modaleSuggestion: 1 }, '')
+    const auRetour = () => fermer.current()
+    addEventListener('popstate', auRetour)
+    return () => {
+      removeEventListener('popstate', auRetour)
+      if (history.state && history.state.modaleSuggestion) history.back()
+    }
+  }, [])
 
   async function send() {
     setBusy(true); setErr('')

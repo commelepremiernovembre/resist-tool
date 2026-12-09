@@ -621,6 +621,7 @@ function rendre(){
     b.dataset.vue===vue || (vue==='signees'&&b.dataset.vue==='accueil')));
   $('#seg').style.display=(vue==='accueil'||vue==='signees')?'':'none';
 
+  const gt=document.querySelector('.grand-titre'); if(gt) gt.textContent=(vue==='accueil'?'':'‹ ')+'Paraphe';
   const p=$('#panneau'); p.innerHTML='';
 
   if(vue==='accueil'||vue==='signees'){
@@ -894,7 +895,7 @@ function recevoir(p){
 }
 // Ouverture normale (partage alors que l'appli était fermée)
 recevoir(new URLSearchParams(location.search));
-history.replaceState({},'',location.pathname);
+history.replaceState({paraphe:1,vue},'',location.pathname);
 // Partage alors que l'appli est déjà ouverte : Android réutilise la fenêtre (focus-existing), l'adresse arrive ici
 if('launchQueue' in window) launchQueue.setConsumer(lp=>{
   if(!lp.targetURL) return;
@@ -928,7 +929,23 @@ addEventListener('focus',()=>setTimeout(verifierPressePapier,400));
 setTimeout(verifierPressePapier,800);
 
 /* ================= navigation ================= */
-function aller(v){ vue=v; fermerMenu(); rendre(); scrollTo(0,0); }
+function aller(v){ const avant=vue; vue=v; fermerMenu(); rendre(); scrollTo(0,0); if(v!==avant) history.pushState({paraphe:1,vue:v},''); }
+/* Retour arrière (Safari ‹, glissement iPhone, bouton Android) : chaque rubrique et chaque fenêtre = une étape (09/12) */
+document.querySelectorAll('dialog').forEach(d=>{
+  const ouvrir=d.showModal.bind(d);
+  d.showModal=()=>{ ouvrir(); history.pushState({paraphe:1,vue,dlg:d.id},''); };
+  d.addEventListener('close',()=>{ if(history.state&&history.state.dlg===d.id) history.back(); });
+});
+addEventListener('popstate',ev=>{
+  const h=ev.state; if(!h||!h.paraphe) return;
+  document.querySelectorAll('dialog[open]').forEach(d=>d.close());
+  if(h.dlg){ history.back(); return; }
+  vue=h.vue||'accueil'; fermerMenu(); rendre(); scrollTo(0,0);
+});
+/* Le nom en haut : hors accueil, « ‹ Paraphe » ramène à l'accueil */
+const grandTitre=document.querySelector('.grand-titre');
+grandTitre.style.cursor='pointer'; grandTitre.title='Revenir à l’accueil';
+grandTitre.onclick=()=>aller('accueil');
 document.querySelectorAll('.nav[data-vue]').forEach(b=>b.onclick=()=>aller(b.dataset.vue));
 document.querySelectorAll('.basse button').forEach(b=>b.onclick=()=>aller(b.dataset.vue));
 document.querySelectorAll('#seg button').forEach(b=>b.onclick=()=>{
