@@ -323,3 +323,5 @@ Faire passer `PARCOURS-TEST.md` à quatre ou cinq personnes : créer → suggér
 
 - 07/12/2026 14 h 26 — bouton « ↩︎ Ste-tool » (bas gauche) : visible seulement sur un appareil arrivé depuis Ste-tool (?depuis=ste-tool), demande de Ste ; invisible pour les autres. Retour arrière : fichiers .bak_20261207_1426.
 - 09/12 — Retour arrière : historique du navigateur, ‹ Page vers l'accueil, bouton Retour hors accueil. (Paraphe : rubriques et fenêtres = étapes, « ‹ Paraphe » ramène à l'accueil ; Textes : la fenêtre « Suggérer une modif » se referme au retour arrière ; les autres pages sont de vraies adresses, le retour y marchait déjà ; bouton flottant « ↩︎ Ste-tool » inchangé.)
+
+- 23/12/2026 20 h 01 — sauvegardes `.bak` exclues du site (.vercelignore), elles restent sur le Mac ; demande de Ste.
